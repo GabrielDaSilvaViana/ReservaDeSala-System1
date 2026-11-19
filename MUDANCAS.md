@@ -522,3 +522,11 @@ Este arquivo explica tudo o que foi corrigido e reorganizado no projeto. **O vis
 - Um LED por solenoide, só vermelho e verde (azul sem ligar), com resistor de 220 Ω em cada cor e perna comprida no GND: solenoide 1 em D23 (R) e D22 (G); solenoide 2 em D21 (R) e D19 (G); solenoide 3 em D18 (R) e D4 (G). Detalhes em `docs/HARDWARE.md`, seção 3.
 - **Não mudou:** pinos do relé, do switch e do DY50, tempos e comportamento da trava.
 - Para desligar o LED sem tirar o código: `#define USAR_LED_RGB 0`.
+
+## 21. Relé desligado em repouso (solenoide no NA)
+
+- O módulo relé de 4 canais liga com o pino em LOW. Agora o relé só liga na hora de destravar; em repouso o pino fica solto e o relé desligado (LED IN apagado).
+- A solenoide vai no **COM + NA** de cada relé (como está em `docs/HARDWARE.md`).
+- Motivo: com os 3 relés ligados ao mesmo tempo, o VIN do ESP32 (USB) não aguentava as bobinas e o relé não clicava.
+- O jumper **JD-VCC ↔ VCC** do módulo tem que estar no lugar.
+- O Monitor Serial agora mostra a versão do código e confirma cada comando recebido.

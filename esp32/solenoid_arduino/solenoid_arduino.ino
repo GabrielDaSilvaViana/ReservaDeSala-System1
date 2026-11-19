@@ -97,9 +97,14 @@ const int PINO_SWITCH[NUM_SOLENOIDES] = {32, 25, 27};   // micro switch (INPUT_P
 //   ESTADO_DESTRAVADO = o estado do teste em que a solenoide ficou PUXADA (destravada)
 // Vale para os 3 relés (use o mesmo modelo de módulo relé nos três).
 enum EstadoPino { PINO_LOW, PINO_HIGH, PINO_SOLTO };
-// Resultado do teste na montagem atual: LOW = solta (travada); HIGH e SOLTO = puxada.
-const EstadoPino ESTADO_TRAVADO    = PINO_LOW;
-const EstadoPino ESTADO_DESTRAVADO = PINO_HIGH;
+// Módulo relé de 4 canais (com optoacoplador): o relé LIGA com o pino em LOW
+// e fica DESLIGADO com o pino solto. A solenoide vai no COM + NA de cada relé.
+//   Travada    = pino solto  → relé desligado, LED IN apagado, solenoide sem energia
+//   Destravada = pino em LOW → relé liga ("clic"), LED IN aceso, solenoide puxa
+// Assim nenhum relé fica ligado em repouso (o VIN do ESP32 aguenta, sem fonte extra).
+// (Montagem antiga, com a solenoide no NF: TRAVADO = PINO_LOW e DESTRAVADO = PINO_HIGH.)
+const EstadoPino ESTADO_TRAVADO    = PINO_SOLTO;
+const EstadoPino ESTADO_DESTRAVADO = PINO_LOW;
 
 // Nível lido quando o switch está PRESSIONADO (= chave no lugar).
 // HIGH = switch ligado no contato NF (normalmente fechado) — é o caso da montagem atual.
@@ -107,7 +112,7 @@ const EstadoPino ESTADO_DESTRAVADO = PINO_HIGH;
 const int SWITCH_PRESSED_LEVEL = HIGH;
 
 // Versão deste código (aparece no Monitor Serial ao ligar e no comando i)
-#define VERSAO_FIRMWARE "19/11/2026 - 3 solenoides + LED RGB"
+#define VERSAO_FIRMWARE "19/11/2026 b - rele desligado em repouso (solenoide no NA)"
 
 // ─── LED RGB do estado da chave ─────────────────────────────────────────────
 // Switch PRESSIONADO (chave no lugar) = LED VERMELHO
