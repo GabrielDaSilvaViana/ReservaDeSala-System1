@@ -106,6 +106,9 @@ const EstadoPino ESTADO_DESTRAVADO = PINO_HIGH;
 // Se o "i" mostrar "LIVRE (sem chave)" com a chave no lugar, troque para LOW.
 const int SWITCH_PRESSED_LEVEL = HIGH;
 
+// Versão deste código (aparece no Monitor Serial ao ligar e no comando i)
+#define VERSAO_FIRMWARE "19/11/2026 - 3 solenoides + LED RGB"
+
 // ─── LED RGB do estado da chave ─────────────────────────────────────────────
 // Switch PRESSIONADO (chave no lugar) = LED VERMELHO
 // Switch LIVRE (sem chave)            = LED VERDE
@@ -728,6 +731,8 @@ void connectWifi() {
 // ─── Diagnóstico pelo Monitor Serial ────────────────────────────────────────
 void printStatus() {
   Serial.println("------ STATUS ------");
+  Serial.print("Versao do codigo: ");
+  Serial.println(VERSAO_FIRMWARE);
   Serial.print("Wi-Fi: ");
   Serial.println(WiFi.status() == WL_CONNECTED ? "CONECTADO" : "DESCONECTADO");
   Serial.print("Rede: ");
@@ -778,6 +783,9 @@ void pedirDevolucaoSerial(int i) {
 void handleSerial() {
   while (Serial.available()) {
     char c = Serial.read();
+    if (c == '\n' || c == '\r' || c == ' ') continue;   // ignora Enter e espaço
+    Serial.print("[SERIAL] Comando recebido: ");
+    Serial.println(c);
     // "d" seguido de 1, 2 ou 3 = devolução nessa solenoide ("d" sozinho = solenoide 1)
     if (devolucaoPendenteEm) {
       devolucaoPendenteEm = 0;
@@ -818,6 +826,8 @@ void handleSerial() {
 #else
       Serial.println("[DIGITAL] Leitor desativado (USAR_DY50 = 0).");
 #endif
+    } else {
+      Serial.println("[SERIAL] Comando desconhecido. Use: 1/2/3 = destravar | 0 = travar todas | d (d2, d3) = devolver | i = status | l = ler digital | r = procurar DY50");
     }
   }
   // Recebeu só "d" (sem Enter e sem número): devolução na solenoide 1
@@ -848,6 +858,8 @@ void setup() {
 
   Serial.println();
   Serial.println("=== InnovaRoom - ESP32 Solenoides ===");
+  Serial.print("Versao do codigo: ");
+  Serial.println(VERSAO_FIRMWARE);
   iniciarLeitorDigital();
   connectWifi();
 
