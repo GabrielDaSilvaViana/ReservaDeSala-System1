@@ -542,3 +542,8 @@ Este arquivo explica tudo o que foi corrigido e reorganizado no projeto. **O vis
 - Firmware: `ESTADO_TRAVADO = PINO_SOLTO` e `ESTADO_DESTRAVADO = PINO_LOW` — o relé só liga ao destravar, então a solenoide não puxa mais ao ligar a energia.
 - As 3 solenoides ativadas (`SOLENOIDE_MONTADA = {true, true, true}`).
 - Desenho atualizado em `docs/ligacao-modulo-rele.png`.
+
+## 24. Uma solenoide por vez
+
+- Nova opção `UMA_SOLENOIDE_POR_VEZ` (ligada): ao destravar uma solenoide, as outras que estiverem destravadas são travadas antes. Nunca há dois relés ligados ao mesmo tempo.
+- Para permitir várias ao mesmo tempo, troque para `0`.

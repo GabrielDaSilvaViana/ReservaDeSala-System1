@@ -112,13 +112,18 @@ const EstadoPino ESTADO_DESTRAVADO = PINO_LOW;
 // desligado. Se uma não estiver ligada, troque o true dela por false.
 const bool SOLENOIDE_MONTADA[NUM_SOLENOIDES] = {true, true, true};
 
+// Uma solenoide por vez: ao destravar uma, as outras que estiverem destravadas
+// são travadas antes (relé desligado). Assim nunca tem duas recebendo energia
+// ao mesmo tempo. Para permitir várias ao mesmo tempo, troque para 0.
+#define UMA_SOLENOIDE_POR_VEZ 1
+
 // Nível lido quando o switch está PRESSIONADO (= chave no lugar).
 // HIGH = switch ligado no contato NF (normalmente fechado) — é o caso da montagem atual.
 // Se o "i" mostrar "LIVRE (sem chave)" com a chave no lugar, troque para LOW.
 const int SWITCH_PRESSED_LEVEL = HIGH;
 
 // Versão deste código (aparece no Monitor Serial ao ligar e no comando i)
-#define VERSAO_FIRMWARE "23/11/2026 - solenoide no NA (rele ligado = destravada)"
+#define VERSAO_FIRMWARE "23/11/2026 - solenoide no NA, uma por vez"
 
 // ─── LED RGB do estado da chave ─────────────────────────────────────────────
 // Switch PRESSIONADO (chave no lugar) = LED VERMELHO
@@ -270,6 +275,11 @@ void lockSolenoid(int i, const char* motivo) {
 
 void unlockSolenoid(int i, unsigned long prazoMs) {
   Trava& t = travas[i];
+#if UMA_SOLENOIDE_POR_VEZ
+  for (int j = 0; j < NUM_SOLENOIDES; j++) {
+    if (j != i && travas[j].ativa) lockSolenoid(j, "outra solenoide foi destravada (uma por vez)");
+  }
+#endif
   writeRelay(i, true);
   t.ativa = true;
   t.devolucao = false;
