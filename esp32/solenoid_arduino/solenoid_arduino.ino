@@ -98,13 +98,18 @@ const int PINO_SWITCH[NUM_SOLENOIDES] = {32, 25, 27};   // micro switch (INPUT_P
 // Vale para os 3 relés (use o mesmo modelo de módulo relé nos três).
 enum EstadoPino { PINO_LOW, PINO_HIGH, PINO_SOLTO };
 // Módulo relé de 4 canais (com optoacoplador): o relé LIGA com o pino em LOW
-// e fica DESLIGADO com o pino solto. A solenoide vai no COM + NA de cada relé.
-//   Travada    = pino solto  → relé desligado, LED IN apagado, solenoide sem energia
-//   Destravada = pino em LOW → relé liga ("clic"), LED IN aceso, solenoide puxa
-// Assim nenhum relé fica ligado em repouso (o VIN do ESP32 aguenta, sem fonte extra).
-// (Montagem antiga, com a solenoide no NF: TRAVADO = PINO_LOW e DESTRAVADO = PINO_HIGH.)
-const EstadoPino ESTADO_TRAVADO    = PINO_SOLTO;
-const EstadoPino ESTADO_DESTRAVADO = PINO_LOW;
+// e fica DESLIGADO com o pino solto. A solenoide está no COM + NF de cada relé:
+//   Travada    = pino em LOW → relé ligado, LED IN aceso, NF aberto: solenoide sem energia
+//   Destravada = pino solto  → relé desliga ("clic"), LED IN apaga, NF fecha: solenoide puxa
+// (Se um dia a solenoide for para o COM + NA, troque: TRAVADO = PINO_SOLTO e
+//  DESTRAVADO = PINO_LOW.)
+const EstadoPino ESTADO_TRAVADO    = PINO_LOW;
+const EstadoPino ESTADO_DESTRAVADO = PINO_SOLTO;
+
+// Quais solenoides já estão montadas. Relé de solenoide não montada fica sempre
+// desligado: assim o VIN do ESP32 só alimenta as bobinas que precisam.
+// Ao montar a 2 ou a 3, troque o false dela por true.
+const bool SOLENOIDE_MONTADA[NUM_SOLENOIDES] = {true, false, false};
 
 // Nível lido quando o switch está PRESSIONADO (= chave no lugar).
 // HIGH = switch ligado no contato NF (normalmente fechado) — é o caso da montagem atual.
@@ -112,7 +117,7 @@ const EstadoPino ESTADO_DESTRAVADO = PINO_LOW;
 const int SWITCH_PRESSED_LEVEL = HIGH;
 
 // Versão deste código (aparece no Monitor Serial ao ligar e no comando i)
-#define VERSAO_FIRMWARE "19/11/2026 b - rele desligado em repouso (solenoide no NA)"
+#define VERSAO_FIRMWARE "23/11/2026 - solenoide no NF (rele ligado = travada)"
 
 // ─── LED RGB do estado da chave ─────────────────────────────────────────────
 // Switch PRESSIONADO (chave no lugar) = LED VERMELHO
@@ -241,6 +246,10 @@ void aplicarEstado(int pino, EstadoPino estado) {
 }
 
 void writeRelay(int i, bool destravar) {
+  if (!SOLENOIDE_MONTADA[i]) {                 // sem solenoide: relé sempre desligado
+    aplicarEstado(PINO_RELE[i], PINO_SOLTO);
+    return;
+  }
   aplicarEstado(PINO_RELE[i], destravar ? ESTADO_DESTRAVADO : ESTADO_TRAVADO);
 }
 

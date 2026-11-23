@@ -530,3 +530,8 @@ Este arquivo explica tudo o que foi corrigido e reorganizado no projeto. **O vis
 - Motivo: com os 3 relés ligados ao mesmo tempo, o VIN do ESP32 (USB) não aguentava as bobinas e o relé não clicava.
 - O jumper **JD-VCC ↔ VCC** do módulo tem que estar no lugar.
 - O Monitor Serial agora mostra a versão do código e confirma cada comando recebido.
+
+## 22. Solenoide no NF (relé ligado = travada)
+
+- A solenoide ficou no **COM + NF** do relé. Agora o relé fica **ligado** com a solenoide travada (LED IN aceso) e **desliga** para destravar.
+- `SOLENOIDE_MONTADA = {true, false, false}`: o relé das solenoides que ainda não existem fica sempre desligado, para o VIN do ESP32 alimentar só a bobina da solenoide 1. Ao montar a 2 ou a 3, troque o `false` dela por `true`.

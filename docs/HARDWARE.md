@@ -14,7 +14,7 @@ O desenho completo da ligação está em **`docs/esquema-3-solenoides.png`**.
 | **2** | **D26** (GPIO 26) | **D25** (GPIO 25) | fileira do meio: 137 a 318 |
 | **3** | **D13** (GPIO 13) | **D27** (GPIO 27) | fileira de baixo: 323 a 333 |
 
-- **Relés:** VCC → 5V (VIN) · GND → GND · COM → +12V da fonte · NA → + da solenoide.
+- **Relés:** VCC → 5V (VIN) · GND → GND · jumper JD-VCC↔VCC no lugar · COM → +12V da fonte · NF → + da solenoide (o relé fica ligado com a solenoide travada).
 - **Solenoide:** − → −12V da fonte. Coloque um diodo 1N4007 em paralelo, com a faixa no +.
 - **Micro switch:** contato NF → pino do ESP32 · COM → GND. O código usa o pull-up interno.
 - **Não ligue nada no D12:** atrapalha o ESP32 na hora de ligar e de gravar.
