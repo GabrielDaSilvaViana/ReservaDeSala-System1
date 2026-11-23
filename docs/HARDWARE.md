@@ -155,8 +155,8 @@ Cada solenoide tem um LED que mostra se a chave está no armário.
 
 | Switch | Situação | Cor do LED |
 | --- | --- | --- |
-| Pressionado | chave no lugar | Vermelho |
-| Livre | sem chave | Verde |
+| Pressionado | chave no lugar | Verde |
+| Livre | sem chave | Vermelho |
 
 ### Ligação
 

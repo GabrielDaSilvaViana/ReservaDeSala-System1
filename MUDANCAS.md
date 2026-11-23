@@ -551,3 +551,8 @@ Este arquivo explica tudo o que foi corrigido e reorganizado no projeto. **O vis
 ## 25. Teste dos LEDs pelo Monitor Serial
 
 - Novo comando `c`: acende cada cor de cada LED sozinha por 2 s e mostra no Monitor qual LED e qual pino deveriam estar acesos. Serve para achar perna de LED no pino errado.
+
+## 26. Cores do LED invertidas
+
+- Agora o LED fica **vermelho sem a chave** e **verde com a chave no lugar** (`LED_VERDE_COM_CHAVE 1`). Para voltar ao jeito antigo, troque para `0`.
+- LED 2 com os pinos de cor trocados no código (vermelho D19, verde D21), para bater com a montagem.

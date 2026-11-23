@@ -123,11 +123,11 @@ const bool SOLENOIDE_MONTADA[NUM_SOLENOIDES] = {true, true, true};
 const int SWITCH_PRESSED_LEVEL = HIGH;
 
 // Versão deste código (aparece no Monitor Serial ao ligar e no comando i)
-#define VERSAO_FIRMWARE "23/11/2026 - NA, uma por vez, teste de LED (c), cores do LED 2 trocadas"
+#define VERSAO_FIRMWARE "23/11/2026 - NA, uma por vez, LED vermelho sem chave e verde com chave"
 
 // ─── LED RGB do estado da chave ─────────────────────────────────────────────
-// Switch PRESSIONADO (chave no lugar) = LED VERMELHO
-// Switch LIVRE (sem chave)            = LED VERDE
+// Switch PRESSIONADO (chave no lugar) = LED VERDE
+// Switch LIVRE (sem chave)            = LED VERMELHO
 // 1 = usa o LED | 0 = desliga tudo do LED (o resto funciona igual)
 #define USAR_LED_RGB 1
 // LED de 4 pernas: a perna mais comprida é a comum.
@@ -135,6 +135,9 @@ const int SWITCH_PRESSED_LEVEL = HIGH;
 // true  = ânodo comum  (perna comprida no 3V3)
 // Se as cores saírem trocadas/apagadas, troque este valor.
 const bool LED_ANODO_COMUM = false;
+// Cor de cada situação: 1 = vermelho sem a chave e verde com a chave no lugar;
+// 0 = o contrário (verde sem a chave e vermelho com a chave).
+#define LED_VERDE_COM_CHAVE 1
 // Pinos de cada cor, um LED por solenoide (-1 = cor sem ligar).
 // Só vermelho e verde: o azul de cada LED fica sem ligar.
 // Use um resistor de 220 Ω em cada perna de cor ligada.
@@ -230,12 +233,14 @@ void iniciarLed(int i) {
 #endif
 }
 
-// Vermelho com a chave no lugar (switch pressionado), verde sem a chave.
+// LED_VERDE_COM_CHAVE = 1: vermelho sem a chave, verde com a chave no lugar.
+// LED_VERDE_COM_CHAVE = 0: vermelho com a chave no lugar, verde sem a chave.
 void atualizarLed(int i) {
 #if USAR_LED_RGB
   bool chaveNoLugar = travas[i].chaveNoLugar;
-  escreverCorLed(LED_PINO_VERMELHO[i], chaveNoLugar);
-  escreverCorLed(LED_PINO_VERDE[i], !chaveNoLugar);
+  bool verde = LED_VERDE_COM_CHAVE ? chaveNoLugar : !chaveNoLugar;
+  escreverCorLed(LED_PINO_VERMELHO[i], !verde);
+  escreverCorLed(LED_PINO_VERDE[i], verde);
   escreverCorLed(LED_PINO_AZUL[i], false);
 #endif
 }
