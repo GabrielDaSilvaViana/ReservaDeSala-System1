@@ -555,4 +555,4 @@ Este arquivo explica tudo o que foi corrigido e reorganizado no projeto. **O vis
 ## 26. Cores do LED invertidas
 
 - Agora o LED fica **vermelho sem a chave** e **verde com a chave no lugar** (`LED_VERDE_COM_CHAVE 1`). Para voltar ao jeito antigo, troque para `0`.
-- LED 2 com os pinos de cor trocados no código (vermelho D19, verde D21), para bater com a montagem.
+- LEDs 2 e 3 com os pinos de cor trocados no código (LED 2: vermelho D19, verde D21; LED 3: vermelho D4, verde D18), para bater com a montagem.

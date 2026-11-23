@@ -123,7 +123,7 @@ const bool SOLENOIDE_MONTADA[NUM_SOLENOIDES] = {true, true, true};
 const int SWITCH_PRESSED_LEVEL = HIGH;
 
 // Versão deste código (aparece no Monitor Serial ao ligar e no comando i)
-#define VERSAO_FIRMWARE "23/11/2026 - NA, uma por vez, LED vermelho sem chave e verde com chave"
+#define VERSAO_FIRMWARE "23/11/2026 - NA, uma por vez, LED vermelho sem chave e verde com chave (LED 3 trocado)"
 
 // ─── LED RGB do estado da chave ─────────────────────────────────────────────
 // Switch PRESSIONADO (chave no lugar) = LED VERDE
@@ -142,8 +142,8 @@ const bool LED_ANODO_COMUM = false;
 // Só vermelho e verde: o azul de cada LED fica sem ligar.
 // Use um resistor de 220 Ω em cada perna de cor ligada.
 //                                          sol. 1  sol. 2  sol. 3
-const int LED_PINO_VERMELHO[NUM_SOLENOIDES] = {23,     19,     18};   // D23 | D19 | D18 (LED 2 com as cores invertidas na montagem)
-const int LED_PINO_VERDE[NUM_SOLENOIDES]    = {22,     21,      4};   // D22 | D21 | D4
+const int LED_PINO_VERMELHO[NUM_SOLENOIDES] = {23,     19,      4};   // D23 | D19 | D4  (LEDs 2 e 3 com as cores invertidas na montagem)
+const int LED_PINO_VERDE[NUM_SOLENOIDES]    = {22,     21,     18};   // D22 | D21 | D18
 const int LED_PINO_AZUL[NUM_SOLENOIDES]     = {-1,     -1,     -1};   // azul sem ligar
 
 // ─── Tempos (em milissegundos) ──────────────────────────────────────────────
