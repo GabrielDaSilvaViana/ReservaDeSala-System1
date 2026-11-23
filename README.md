@@ -73,6 +73,8 @@ public/lib/jsQR.js      → leitor de QR code usado pela câmera (licença Apach
 public/lib/fontawesome/ → ícones dos botões (funcionam sem internet)
 docs/esquema-3-solenoides.png → desenho da ligação do ESP32 com as 3 solenoides
 esp32/teste_rele/       → sketch de teste da polaridade do relé
+esp32/teste_pinos/      → sketch que mostra o que está ligado em cada pino do ESP32
+docs/ligacao-modulo-rele.png → desenho da ligação do módulo relé de 4 canais
 docs/HARDWARE.md        → ligação do ESP32, solenoide, micro switch e DY50
 tests/                  → testes automatizados (npm test): API, ESP32 e DY50 simulados
 ```
