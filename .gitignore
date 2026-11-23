@@ -1,4 +1,4 @@
-node_modules/
+node_modules
 .env
 esp32/solenoid_arduino/secrets.h
 public/models/*.json
