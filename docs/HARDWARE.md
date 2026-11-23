@@ -189,11 +189,11 @@ No começo do `solenoid_arduino.ino`:
 2. Anote em qual estado a solenoide fica **solta (travada)** e em qual fica **puxada (destravada)**.
 3. No `solenoid_arduino.ino`, ajuste as duas linhas e grave de novo:
    ```cpp
-   const EstadoPino ESTADO_TRAVADO    = PINO_LOW;   // estado em que ficou SOLTA
-   const EstadoPino ESTADO_DESTRAVADO = PINO_HIGH;  // estado em que ficou PUXADA
+   const EstadoPino ESTADO_TRAVADO    = PINO_SOLTO; // estado em que ficou SOLTA
+   const EstadoPino ESTADO_DESTRAVADO = PINO_LOW;   // estado em que ficou PUXADA
    ```
-   Na montagem atual o resultado foi: A (LOW) solta; B (HIGH) e C (SOLTO) puxada.
-   Como o pino fica "solto" por uma fração de segundo enquanto o ESP32 liga, coloque um **resistor de 10 kΩ entre o GPIO 33 e o GND**. Assim a solenoide não dá um "pulso" ao ligar a placa.
+   Com a solenoide no NA (montagem atual), o resultado esperado é: C (SOLTO) solta; A (LOW) puxada.
+   **Não coloque resistor entre o pino do relé e o GND:** no módulo com optoacoplador ele deixa o IN meio ligado.
 4. Se a solenoide ficar **puxada nos 3 estados**, o problema é a ligação, não o código:
    - **Se o LED do relé muda nos estados:** confira os contatos do relé (COM e NA).
    - **Se o LED do relé não muda:** confira o fio do GPIO 33 até o IN do relé e o GND comum.
