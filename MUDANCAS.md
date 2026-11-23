@@ -547,3 +547,7 @@ Este arquivo explica tudo o que foi corrigido e reorganizado no projeto. **O vis
 
 - Nova opção `UMA_SOLENOIDE_POR_VEZ` (ligada): ao destravar uma solenoide, as outras que estiverem destravadas são travadas antes. Nunca há dois relés ligados ao mesmo tempo.
 - Para permitir várias ao mesmo tempo, troque para `0`.
+
+## 25. Teste dos LEDs pelo Monitor Serial
+
+- Novo comando `c`: acende cada cor de cada LED sozinha por 2 s e mostra no Monitor qual LED e qual pino deveriam estar acesos. Serve para achar perna de LED no pino errado.

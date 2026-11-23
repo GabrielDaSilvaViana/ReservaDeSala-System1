@@ -59,7 +59,7 @@
  * Teste pelo Monitor Serial (115200):
  *   1, 2 ou 3 = destravar essa solenoide | 0 = travar todas | i = status
  *   d = devolver chave na solenoide 1 (d2 / d3 = nas outras)
- *   l = ler digital (teste) | r = procurar o DY50 de novo
+ *   c = testar LEDs (cada cor acende sozinha) | l = ler digital (teste) | r = procurar o DY50 de novo
  *
  * Wi-Fi e token ficam em secrets.h (mesma pasta deste arquivo).
  */
@@ -123,7 +123,7 @@ const bool SOLENOIDE_MONTADA[NUM_SOLENOIDES] = {true, true, true};
 const int SWITCH_PRESSED_LEVEL = HIGH;
 
 // Versão deste código (aparece no Monitor Serial ao ligar e no comando i)
-#define VERSAO_FIRMWARE "23/11/2026 - solenoide no NA, uma por vez"
+#define VERSAO_FIRMWARE "23/11/2026 - solenoide no NA, uma por vez, teste de LED (c)"
 
 // ─── LED RGB do estado da chave ─────────────────────────────────────────────
 // Switch PRESSIONADO (chave no lugar) = LED VERMELHO
@@ -805,6 +805,39 @@ void pedirDevolucaoSerial(int i) {
   }
 }
 
+// Comando "c": acende uma cor de cada vez, para achar fio de LED trocado.
+// Cada pino fica aceso 2 s; o Monitor Serial diz qual deveria estar aceso.
+void testarLeds() {
+#if USAR_LED_RGB
+  const char* nomes[2] = {"VERMELHO", "VERDE"};
+  Serial.println("[LED] Teste: cada cor acende sozinha por 2 s. Veja se acende o LED certo.");
+  for (int i = 0; i < NUM_SOLENOIDES; i++) {
+    for (int c = 0; c < 2; c++) {
+      for (int k = 0; k < NUM_SOLENOIDES; k++) {          // apaga tudo
+        escreverCorLed(LED_PINO_VERMELHO[k], false);
+        escreverCorLed(LED_PINO_VERDE[k], false);
+        escreverCorLed(LED_PINO_AZUL[k], false);
+      }
+      int pino = (c == 0) ? LED_PINO_VERMELHO[i] : LED_PINO_VERDE[i];
+      if (pino < 0) continue;
+      escreverCorLed(pino, true);
+      Serial.print("[LED] Agora so o LED ");
+      Serial.print(i + 1);
+      Serial.print(" deveria estar ");
+      Serial.print(nomes[c]);
+      Serial.print(" (pino D");
+      Serial.print(pino);
+      Serial.println(")");
+      delay(2000);
+    }
+  }
+  for (int k = 0; k < NUM_SOLENOIDES; k++) atualizarLed(k);
+  Serial.println("[LED] Fim do teste. Os LEDs voltaram ao normal.");
+#else
+  Serial.println("[LED] LEDs desativados (USAR_LED_RGB = 0).");
+#endif
+}
+
 void handleSerial() {
   while (Serial.available()) {
     char c = Serial.read();
@@ -831,6 +864,8 @@ void handleSerial() {
       for (int i = 0; i < NUM_SOLENOIDES; i++) lockSolenoid(i, "teste pelo Serial");
     } else if (c == 'i' || c == 'I') {
       printStatus();
+    } else if (c == 'c' || c == 'C') {
+      testarLeds();
     } else if (c == 'l' || c == 'L') {
       if (!leitorOk) {
         Serial.println("[DIGITAL] Leitor DY50 nao encontrado.");
@@ -852,7 +887,7 @@ void handleSerial() {
       Serial.println("[DIGITAL] Leitor desativado (USAR_DY50 = 0).");
 #endif
     } else {
-      Serial.println("[SERIAL] Comando desconhecido. Use: 1/2/3 = destravar | 0 = travar todas | d (d2, d3) = devolver | i = status | l = ler digital | r = procurar DY50");
+      Serial.println("[SERIAL] Comando desconhecido. Use: 1/2/3 = destravar | 0 = travar todas | d (d2, d3) = devolver | i = status | c = testar LEDs | l = ler digital | r = procurar DY50");
     }
   }
   // Recebeu só "d" (sem Enter e sem número): devolução na solenoide 1
@@ -903,7 +938,7 @@ void setup() {
   server.onNotFound(handleNotFound);
   server.begin();
   Serial.println("[HTTP] Servidor iniciado na porta 80");
-  Serial.println("Comandos no Monitor Serial: 1/2/3 = destravar | 0 = travar todas | d (d2, d3) = devolver chave | i = status | l = ler digital | r = procurar DY50");
+  Serial.println("Comandos no Monitor Serial: 1/2/3 = destravar | 0 = travar todas | d (d2, d3) = devolver chave | i = status | c = testar LEDs | l = ler digital | r = procurar DY50");
   printStatus();
 }
 
