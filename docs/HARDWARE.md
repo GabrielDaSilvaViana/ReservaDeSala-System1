@@ -15,6 +15,9 @@ O desenho completo da ligação está em **`docs/esquema-3-solenoides.png`**.
 | **3** | **D13** (GPIO 13) | **D27** (GPIO 27) | fileira de baixo: 323 a 333 |
 
 - **Relés:** VCC → 5V (VIN) · GND → GND · jumper JD-VCC↔VCC no lugar · COM → +12V da fonte · NF → + da solenoide (o relé fica ligado com a solenoide travada).
+  - **Cuidado com o NF:** enquanto o ESP32 está desligado, reiniciando ou sendo gravado, o relé fica desligado e a solenoide **puxa**. Ligue o ESP32 antes da fonte de 12V, e desligue a fonte antes do ESP32.
+  - **Mais seguro:** solenoide no **COM + NA** e, no firmware, `ESTADO_TRAVADO = PINO_SOLTO` e `ESTADO_DESTRAVADO = PINO_LOW`. Aí, sem o ESP32 funcionando, a solenoide fica travada.
+  - Desenho da ligação: `docs/ligacao-modulo-rele.png`.
 - **Solenoide:** − → −12V da fonte. Coloque um diodo 1N4007 em paralelo, com a faixa no +.
 - **Micro switch:** contato NF → pino do ESP32 · COM → GND. O código usa o pull-up interno.
 - **Não ligue nada no D12:** atrapalha o ESP32 na hora de ligar e de gravar.
