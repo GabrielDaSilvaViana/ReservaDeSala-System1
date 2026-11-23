@@ -535,3 +535,10 @@ Este arquivo explica tudo o que foi corrigido e reorganizado no projeto. **O vis
 
 - A solenoide ficou no **COM + NF** do relé. Agora o relé fica **ligado** com a solenoide travada (LED IN aceso) e **desliga** para destravar.
 - `SOLENOIDE_MONTADA = {true, false, false}`: o relé das solenoides que ainda não existem fica sempre desligado, para o VIN do ESP32 alimentar só a bobina da solenoide 1. Ao montar a 2 ou a 3, troque o `false` dela por `true`.
+
+## 23. Solenoide no NA (versão final da ligação)
+
+- Ligação de cada relé: COM → +12V, NA → + da solenoide, NF vazio.
+- Firmware: `ESTADO_TRAVADO = PINO_SOLTO` e `ESTADO_DESTRAVADO = PINO_LOW` — o relé só liga ao destravar, então a solenoide não puxa mais ao ligar a energia.
+- As 3 solenoides ativadas (`SOLENOIDE_MONTADA = {true, true, true}`).
+- Desenho atualizado em `docs/ligacao-modulo-rele.png`.
