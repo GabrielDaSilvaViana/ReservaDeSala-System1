@@ -577,3 +577,4 @@ Este arquivo explica tudo o que foi corrigido e reorganizado no projeto. **O vis
 ## 30. Switches 2 e 3 em pinos novos
 
 - Switch 2: D25 → **D14** (linha 123). Switch 3: D27 → **D5** (linha 131). Ligação igual à do switch 1: NC no pino, COM no GND.
+- LED 3 em pinos novos: vermelho **D25**, verde **D27** (linhas 134/135). D4 e D18 ficam livres. LEDs 1 (D22/D23) e 2 (D19/D21) sem mudança.

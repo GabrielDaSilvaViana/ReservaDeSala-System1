@@ -131,8 +131,8 @@ bool dy50SerialAberta = false;
 #define SOL3_SWITCH             5   // terminal NC do switch 3 (COM no GND)
 #define SOL3_SWITCH_INVERTIDO   0
 #define SOL3_SWITCH_INSTALADO   1
-#define SOL3_LED_VERMELHO      18
-#define SOL3_LED_VERDE          4
+#define SOL3_LED_VERMELHO      25   // perna vermelha do LED 3 (com resistor)
+#define SOL3_LED_VERDE         27   // perna verde do LED 3 (com resistor)
 
 // ════════════════════════ FIM DO AJUSTE ════════════════════════════════════
 
@@ -176,7 +176,7 @@ const bool SOLENOIDE_MONTADA[NUM_SOLENOIDES] = {true, true, true};
 const int SWITCH_PRESSED_LEVEL = HIGH;
 
 // Versão deste código (aparece no Monitor Serial ao ligar e no comando i)
-#define VERSAO_FIRMWARE "26/11/2026 - switches nos pinos D32, D14 e D5, teste de LED ao ligar"
+#define VERSAO_FIRMWARE "26/11/2026 - switches D32/D14/D5, LED 3 em D25/D27, teste de LED ao ligar"
 
 // ─── LED RGB do estado da chave ─────────────────────────────────────────────
 // Switch PRESSIONADO (chave no lugar) = LED VERDE
