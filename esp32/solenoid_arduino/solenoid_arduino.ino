@@ -108,8 +108,8 @@ bool dy50SerialAberta = false;
 #define SOL1_RELE              33   // fio do IN1 do módulo relé
 #define SOL1_SWITCH            32   // terminal NF do switch 1 (COM no GND)
 #define SOL1_SWITCH_INVERTIDO   0   // 0 = normal | 1 = ao contrário
-#define SOL1_LED_VERMELHO      23   // perna vermelha do LED 1 (com resistor)
-#define SOL1_LED_VERDE         22   // perna verde do LED 1 (com resistor)
+#define SOL1_LED_VERMELHO      22   // perna vermelha do LED 1 (com resistor)
+#define SOL1_LED_VERDE         23   // perna verde do LED 1 (com resistor)
 
 // ── Solenoide 2 ──
 #define SOL2_RELE              26
@@ -122,8 +122,8 @@ bool dy50SerialAberta = false;
 #define SOL3_RELE              13
 #define SOL3_SWITCH            27
 #define SOL3_SWITCH_INVERTIDO   0
-#define SOL3_LED_VERMELHO       4
-#define SOL3_LED_VERDE         18
+#define SOL3_LED_VERMELHO      18
+#define SOL3_LED_VERDE          4
 
 // ════════════════════════ FIM DO AJUSTE ════════════════════════════════════
 
@@ -166,7 +166,7 @@ const bool SOLENOIDE_MONTADA[NUM_SOLENOIDES] = {true, true, true};
 const int SWITCH_PRESSED_LEVEL = HIGH;
 
 // Versão deste código (aparece no Monitor Serial ao ligar e no comando i)
-#define VERSAO_FIRMWARE "26/11/2026 - NA, uma por vez, bloco AJUSTE AQUI"
+#define VERSAO_FIRMWARE "26/11/2026 - NA, uma por vez, bloco AJUSTE AQUI (LED 1 e 3 corrigidos)"
 
 // ─── LED RGB do estado da chave ─────────────────────────────────────────────
 // Switch PRESSIONADO (chave no lugar) = LED VERDE
