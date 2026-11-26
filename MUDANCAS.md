@@ -556,3 +556,8 @@ Este arquivo explica tudo o que foi corrigido e reorganizado no projeto. **O vis
 
 - Agora o LED fica **vermelho sem a chave** e **verde com a chave no lugar** (`LED_VERDE_COM_CHAVE 1`). Para voltar ao jeito antigo, troque para `0`.
 - LEDs 2 e 3 com os pinos de cor trocados no código (LED 2: vermelho D19, verde D21; LED 3: vermelho D4, verde D18), para bater com a montagem.
+
+## 27. Bloco "AJUSTE AQUI" no firmware
+
+- No começo do `solenoid_arduino.ino` há um bloco marcado com os pinos de cada solenoide: relé, switch, `SWITCH_INVERTIDO`, LED vermelho e LED verde.
+- Para corrigir cor de LED, ordem de LED/switch ou switch ao contrário, basta trocar os números ali e gravar de novo.

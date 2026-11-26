@@ -85,11 +85,54 @@ Adafruit_Fingerprint finger(&dy50Serial);
 bool dy50SerialAberta = false;
 #endif
 
+// ╔══════════════════════════════════════════════════════════════════════════╗
+// ║                 AJUSTE AQUI: PINOS DE CADA SOLENOIDE                     ║
+// ║   (relé, switch e LED). É só trocar os números e gravar de novo.         ║
+// ╚══════════════════════════════════════════════════════════════════════════╝
+//
+// Como arrumar:
+//  • LED com as cores ao contrário (verde sem chave / vermelho com chave)
+//      → troque entre si os números de LED_VERMELHO e LED_VERDE daquela solenoide.
+//  • Switch de uma solenoide acendendo o LED de outra
+//      → troque entre si os números de SWITCH das duas solenoides.
+//  • LED aceso no lugar errado (o LED da 1 reage na posição da 3, etc.)
+//      → troque entre si os LED_VERMELHO / LED_VERDE das duas solenoides.
+//  • Switch funcionando ao contrário (aparece LIVRE com a chave no lugar)
+//      → mude SWITCH_INVERTIDO daquela solenoide de 0 para 1.
+//  • Para conferir: Monitor Serial, comando "i" (switches) e "c" (LEDs).
+//
+// Pinos livres que podem ser usados se algum der problema: 14, 2 (evite 34, 35, 36, 39
+// para switch — eles não têm pull-up interno — e não use 16/17, que são do DY50).
+
+// ── Solenoide 1 ──
+#define SOL1_RELE              33   // fio do IN1 do módulo relé
+#define SOL1_SWITCH            32   // terminal NF do switch 1 (COM no GND)
+#define SOL1_SWITCH_INVERTIDO   0   // 0 = normal | 1 = ao contrário
+#define SOL1_LED_VERMELHO      23   // perna vermelha do LED 1 (com resistor)
+#define SOL1_LED_VERDE         22   // perna verde do LED 1 (com resistor)
+
+// ── Solenoide 2 ──
+#define SOL2_RELE              26
+#define SOL2_SWITCH            25
+#define SOL2_SWITCH_INVERTIDO   0
+#define SOL2_LED_VERMELHO      19
+#define SOL2_LED_VERDE         21
+
+// ── Solenoide 3 ──
+#define SOL3_RELE              13
+#define SOL3_SWITCH            27
+#define SOL3_SWITCH_INVERTIDO   0
+#define SOL3_LED_VERMELHO       4
+#define SOL3_LED_VERDE         18
+
+// ════════════════════════ FIM DO AJUSTE ════════════════════════════════════
+
 // ─── Solenoides: pinos e ajustes de hardware ────────────────────────────────
-// A solenoide 1 é a que já está montada (D33 e D32) — NÃO mude esses pinos.
+// Os pinos vêm do bloco "AJUSTE AQUI" logo acima.
 const int NUM_SOLENOIDES = 3;
-const int PINO_RELE[NUM_SOLENOIDES]   = {33, 26, 13};   // IN do relé de cada solenoide
-const int PINO_SWITCH[NUM_SOLENOIDES] = {32, 25, 27};   // micro switch (INPUT_PULLUP, outra ponta no GND)
+const int PINO_RELE[NUM_SOLENOIDES]   = {SOL1_RELE, SOL2_RELE, SOL3_RELE};         // IN do relé de cada solenoide
+const int PINO_SWITCH[NUM_SOLENOIDES] = {SOL1_SWITCH, SOL2_SWITCH, SOL3_SWITCH};   // micro switch (INPUT_PULLUP, outra ponta no GND)
+const bool SWITCH_INVERTIDO[NUM_SOLENOIDES] = {SOL1_SWITCH_INVERTIDO != 0, SOL2_SWITCH_INVERTIDO != 0, SOL3_SWITCH_INVERTIDO != 0};
 
 // Como o pino do relé deve ficar em cada situação. Opções: PINO_LOW, PINO_HIGH, PINO_SOLTO
 // Ajuste com o resultado do sketch esp32/teste_rele/teste_rele.ino:
@@ -123,7 +166,7 @@ const bool SOLENOIDE_MONTADA[NUM_SOLENOIDES] = {true, true, true};
 const int SWITCH_PRESSED_LEVEL = HIGH;
 
 // Versão deste código (aparece no Monitor Serial ao ligar e no comando i)
-#define VERSAO_FIRMWARE "23/11/2026 - NA, uma por vez, LED vermelho sem chave e verde com chave (LED 3 trocado)"
+#define VERSAO_FIRMWARE "26/11/2026 - NA, uma por vez, bloco AJUSTE AQUI"
 
 // ─── LED RGB do estado da chave ─────────────────────────────────────────────
 // Switch PRESSIONADO (chave no lugar) = LED VERDE
@@ -138,12 +181,11 @@ const bool LED_ANODO_COMUM = false;
 // Cor de cada situação: 1 = vermelho sem a chave e verde com a chave no lugar;
 // 0 = o contrário (verde sem a chave e vermelho com a chave).
 #define LED_VERDE_COM_CHAVE 1
-// Pinos de cada cor, um LED por solenoide (-1 = cor sem ligar).
+// Pinos de cada cor: vêm do bloco "AJUSTE AQUI" no começo do arquivo.
 // Só vermelho e verde: o azul de cada LED fica sem ligar.
 // Use um resistor de 220 Ω em cada perna de cor ligada.
-//                                          sol. 1  sol. 2  sol. 3
-const int LED_PINO_VERMELHO[NUM_SOLENOIDES] = {23,     19,      4};   // D23 | D19 | D4  (LEDs 2 e 3 com as cores invertidas na montagem)
-const int LED_PINO_VERDE[NUM_SOLENOIDES]    = {22,     21,     18};   // D22 | D21 | D18
+const int LED_PINO_VERMELHO[NUM_SOLENOIDES] = {SOL1_LED_VERMELHO, SOL2_LED_VERMELHO, SOL3_LED_VERMELHO};
+const int LED_PINO_VERDE[NUM_SOLENOIDES]    = {SOL1_LED_VERDE,    SOL2_LED_VERDE,    SOL3_LED_VERDE};
 const int LED_PINO_AZUL[NUM_SOLENOIDES]     = {-1,     -1,     -1};   // azul sem ligar
 
 // ─── Tempos (em milissegundos) ──────────────────────────────────────────────
@@ -197,7 +239,7 @@ const unsigned long DIG_INTERVALO_MS = 150;
 
 // ─── Micro switch ───────────────────────────────────────────────────────────
 bool readSwitchRaw(int i) {
-  return digitalRead(PINO_SWITCH[i]) == SWITCH_PRESSED_LEVEL;
+  return (digitalRead(PINO_SWITCH[i]) == SWITCH_PRESSED_LEVEL) != SWITCH_INVERTIDO[i];
 }
 
 void updateSwitch(int i) {
