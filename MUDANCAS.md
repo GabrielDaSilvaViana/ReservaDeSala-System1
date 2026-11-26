@@ -578,3 +578,4 @@ Este arquivo explica tudo o que foi corrigido e reorganizado no projeto. **O vis
 
 - LED 3: vermelho **D14**, verde **D5** (linhas 134/135). O D4 e o D18 ficam livres.
 - Switches continuam no D32, D25 e D27. LEDs 1 (D22/D23) e 2 (D19/D21) sem mudança.
+- Switches 2 e 3 com a leitura invertida (`SOL2_SWITCH_INVERTIDO` e `SOL3_SWITCH_INVERTIDO` = 1), porque as cores dos LEDs 2 e 3 estavam ao contrário depois de religar esses switches. Isso inverte a cor do LED e também a lógica da trava, que precisa saber se a chave está mesmo no lugar.
