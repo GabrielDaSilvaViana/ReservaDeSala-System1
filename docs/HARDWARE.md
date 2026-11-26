@@ -11,8 +11,8 @@ O desenho completo da ligação está em **`docs/esquema-3-solenoides.png`**.
 | Solenoide | Relé (IN) | Micro switch | Salas (1º andar) |
 |---|---|---|---|
 | **1** (montada) | **D33** (GPIO 33) | **D32** (GPIO 32) | fileira de cima: 115 a 135 |
-| **2** | **D26** (GPIO 26) | **D14** (GPIO 14) | fileira do meio: 137 a 318 |
-| **3** | **D13** (GPIO 13) | **D5** (GPIO 5) | fileira de baixo: 323 a 333 |
+| **2** | **D26** (GPIO 26) | **D25** (GPIO 25) | fileira do meio: 137 a 318 |
+| **3** | **D13** (GPIO 13) | **D27** (GPIO 27) | fileira de baixo: 323 a 333 |
 
 - **Relés:** VCC → 5V (VIN) · GND → GND · jumper JD-VCC↔VCC no lugar · COM (parafuso do meio) → +12V da fonte · NA → + da solenoide · NF → vazio.
   - O relé só liga na hora de destravar. Com o ESP32 desligado, reiniciando ou sendo gravado, a solenoide fica **travada** (sem energia).
@@ -166,7 +166,7 @@ O LED RGB tem 4 pernas. A mais comprida é a comum (vai no GND); as outras são 
 | --- | --- | --- | --- |
 | Solenoide 1 | D22 | D23 | não liga |
 | Solenoide 2 | D19 | D21 | não liga |
-| Solenoide 3 | D18 | D15 | não liga |
+| Solenoide 3 | D14 | D5 | não liga |
 
 Os pinos valem para o bloco **AJUSTE AQUI** do `solenoid_arduino.ino`; se mudar lá, atualize aqui.
 

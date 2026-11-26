@@ -574,7 +574,7 @@ Este arquivo explica tudo o que foi corrigido e reorganizado no projeto. **O vis
 - `SOL2_SWITCH_INSTALADO` voltou para `1` (switch 2 funcionando).
 - Ao ligar a placa, cada LED acende vermelho e depois verde por meio segundo, um de cada vez (`TESTE_LED_AO_LIGAR`), e o Monitor mostra o pino de cada cor.
 
-## 30. Switches 2 e 3 em pinos novos
+## 30. LED 3 em pinos novos
 
-- Switch 2: D25 → **D14** (linha 123). Switch 3: D27 → **D5** (linha 131). Ligação igual à do switch 1: NC no pino, COM no GND.
-- LED 3 em pinos novos: vermelho **D18**, verde **D15** (linhas 134/135). D4, D25 e D27 ficam livres. LEDs 1 (D22/D23) e 2 (D19/D21) sem mudança.
+- LED 3: vermelho **D14**, verde **D5** (linhas 134/135). O D4 e o D18 ficam livres.
+- Switches continuam no D32, D25 e D27. LEDs 1 (D22/D23) e 2 (D19/D21) sem mudança.
