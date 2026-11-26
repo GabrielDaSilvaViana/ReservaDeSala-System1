@@ -122,7 +122,7 @@ bool dy50SerialAberta = false;
 #define SOL2_RELE              26
 #define SOL2_SWITCH            25
 #define SOL2_SWITCH_INVERTIDO   0
-#define SOL2_SWITCH_INSTALADO   0   // switch 2 com defeito: volte para 1 quando trocar o switch
+#define SOL2_SWITCH_INSTALADO   1
 #define SOL2_LED_VERMELHO      19
 #define SOL2_LED_VERDE         21
 
@@ -176,7 +176,7 @@ const bool SOLENOIDE_MONTADA[NUM_SOLENOIDES] = {true, true, true};
 const int SWITCH_PRESSED_LEVEL = HIGH;
 
 // Versão deste código (aparece no Monitor Serial ao ligar e no comando i)
-#define VERSAO_FIRMWARE "26/11/2026 - NA, uma por vez, AJUSTE AQUI, switch 2 desativado"
+#define VERSAO_FIRMWARE "26/11/2026 - NA, uma por vez, AJUSTE AQUI, 3 switches ativos, teste de LED ao ligar"
 
 // ─── LED RGB do estado da chave ─────────────────────────────────────────────
 // Switch PRESSIONADO (chave no lugar) = LED VERDE
@@ -191,6 +191,9 @@ const bool LED_ANODO_COMUM = false;
 // Cor de cada situação: 1 = vermelho sem a chave e verde com a chave no lugar;
 // 0 = o contrário (verde sem a chave e vermelho com a chave).
 #define LED_VERDE_COM_CHAVE 1
+// Ao ligar a placa, cada LED acende VERMELHO e depois VERDE (meio segundo cada),
+// um de cada vez, para conferir os fios. 1 = faz o teste | 0 = não faz.
+#define TESTE_LED_AO_LIGAR 1
 // Pinos de cada cor: vêm do bloco "AJUSTE AQUI" no começo do arquivo.
 // Só vermelho e verde: o azul de cada LED fica sem ligar.
 // Use um resistor de 220 Ω em cada perna de cor ligada.
@@ -998,10 +1001,30 @@ void setup() {
     travas[i].switchMudouEm = millis();
     lockSolenoid(i, "inicializacao");
   }
+  for (int i = 0; i < NUM_SOLENOIDES; i++) iniciarLed(i);
+#if USAR_LED_RGB && TESTE_LED_AO_LIGAR
+  Serial.println("[LED] Teste ao ligar: cada LED fica VERMELHO e depois VERDE.");
   for (int i = 0; i < NUM_SOLENOIDES; i++) {
-    iniciarLed(i);
-    atualizarLed(i);
+    escreverCorLed(LED_PINO_VERMELHO[i], true);
+    escreverCorLed(LED_PINO_VERDE[i], false);
+    Serial.print("[LED] LED ");
+    Serial.print(i + 1);
+    Serial.print(": VERMELHO (pino D");
+    Serial.print(LED_PINO_VERMELHO[i]);
+    Serial.println(")");
+    delay(500);
+    escreverCorLed(LED_PINO_VERMELHO[i], false);
+    escreverCorLed(LED_PINO_VERDE[i], true);
+    Serial.print("[LED] LED ");
+    Serial.print(i + 1);
+    Serial.print(": VERDE (pino D");
+    Serial.print(LED_PINO_VERDE[i]);
+    Serial.println(")");
+    delay(500);
+    escreverCorLed(LED_PINO_VERDE[i], false);
   }
+#endif
+  for (int i = 0; i < NUM_SOLENOIDES; i++) atualizarLed(i);
 
   Serial.println();
   Serial.println("=== InnovaRoom - ESP32 Solenoides ===");

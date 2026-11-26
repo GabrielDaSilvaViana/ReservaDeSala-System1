@@ -568,3 +568,8 @@ Este arquivo explica tudo o que foi corrigido e reorganizado no projeto. **O vis
 - Novo `SOLx_SWITCH_INSTALADO` no bloco AJUSTE AQUI. Com `0`: o LED fica vermelho e a solenoide trava pelo prazo (10 s para tirar, 20 s para devolver).
 - Switch 2 desativado (`SOL2_SWITCH_INSTALADO 0`), porque está com defeito.
 - O Monitor Serial agora mostra, a cada mudança de switch, o pino lido (HIGH/LOW) e qual pino de LED foi aceso.
+
+## 29. Switch 2 de volta e teste dos LEDs ao ligar
+
+- `SOL2_SWITCH_INSTALADO` voltou para `1` (switch 2 funcionando).
+- Ao ligar a placa, cada LED acende vermelho e depois verde por meio segundo, um de cada vez (`TESTE_LED_AO_LIGAR`), e o Monitor mostra o pino de cada cor.
