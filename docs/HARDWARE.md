@@ -164,9 +164,11 @@ O LED RGB tem 4 pernas. A mais comprida é a comum (vai no GND); as outras são 
 
 | LED | Vermelho (R) | Verde (G) | Azul (B) |
 | --- | --- | --- | --- |
-| Solenoide 1 | D23 | D22 | não liga |
-| Solenoide 2 | D21 | D19 | não liga |
+| Solenoide 1 | D22 | D23 | não liga |
+| Solenoide 2 | D19 | D21 | não liga |
 | Solenoide 3 | D18 | D4 | não liga |
+
+Os pinos valem para o bloco **AJUSTE AQUI** do `solenoid_arduino.ino`; se mudar lá, atualize aqui.
 
 Só vermelho e verde são usados, então a perna azul de cada LED fica sem ligar. Os 6 pinos ficam todos do mesmo lado da placa.
 
