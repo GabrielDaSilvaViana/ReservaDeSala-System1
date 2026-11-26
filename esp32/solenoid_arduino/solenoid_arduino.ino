@@ -99,6 +99,12 @@ bool dy50SerialAberta = false;
 //      → troque entre si os LED_VERMELHO / LED_VERDE das duas solenoides.
 //  • Switch funcionando ao contrário (aparece LIVRE com a chave no lugar)
 //      → mude SWITCH_INVERTIDO daquela solenoide de 0 para 1.
+//  • Switch com defeito ou sem ligar (LED preso no VERDE, o Monitor não mostra
+//    [SWITCH n] quando você coloca a chave)
+//      → mude SWITCH_INSTALADO daquela solenoide para 0. O LED fica vermelho e a
+//        solenoide trava sozinha quando o prazo acaba (10 s para tirar, 20 s para devolver).
+//    Um switch desligado ou quebrado é lido como "chave no lugar": por isso o LED
+//    fica verde fixo. Trocar as cores do LED NÃO resolve isso.
 //  • Para conferir: Monitor Serial, comando "i" (switches) e "c" (LEDs).
 //
 // Pinos livres que podem ser usados se algum der problema: 14, 2 (evite 34, 35, 36, 39
@@ -108,6 +114,7 @@ bool dy50SerialAberta = false;
 #define SOL1_RELE              33   // fio do IN1 do módulo relé
 #define SOL1_SWITCH            32   // terminal NF do switch 1 (COM no GND)
 #define SOL1_SWITCH_INVERTIDO   0   // 0 = normal | 1 = ao contrário
+#define SOL1_SWITCH_INSTALADO   1   // 1 = switch funcionando | 0 = sem switch / com defeito
 #define SOL1_LED_VERMELHO      22   // perna vermelha do LED 1 (com resistor)
 #define SOL1_LED_VERDE         23   // perna verde do LED 1 (com resistor)
 
@@ -115,6 +122,7 @@ bool dy50SerialAberta = false;
 #define SOL2_RELE              26
 #define SOL2_SWITCH            25
 #define SOL2_SWITCH_INVERTIDO   0
+#define SOL2_SWITCH_INSTALADO   0   // switch 2 com defeito: volte para 1 quando trocar o switch
 #define SOL2_LED_VERMELHO      19
 #define SOL2_LED_VERDE         21
 
@@ -122,6 +130,7 @@ bool dy50SerialAberta = false;
 #define SOL3_RELE              13
 #define SOL3_SWITCH            27
 #define SOL3_SWITCH_INVERTIDO   0
+#define SOL3_SWITCH_INSTALADO   1
 #define SOL3_LED_VERMELHO      18
 #define SOL3_LED_VERDE          4
 
@@ -133,6 +142,7 @@ const int NUM_SOLENOIDES = 3;
 const int PINO_RELE[NUM_SOLENOIDES]   = {SOL1_RELE, SOL2_RELE, SOL3_RELE};         // IN do relé de cada solenoide
 const int PINO_SWITCH[NUM_SOLENOIDES] = {SOL1_SWITCH, SOL2_SWITCH, SOL3_SWITCH};   // micro switch (INPUT_PULLUP, outra ponta no GND)
 const bool SWITCH_INVERTIDO[NUM_SOLENOIDES] = {SOL1_SWITCH_INVERTIDO != 0, SOL2_SWITCH_INVERTIDO != 0, SOL3_SWITCH_INVERTIDO != 0};
+const bool SWITCH_INSTALADO[NUM_SOLENOIDES] = {SOL1_SWITCH_INSTALADO != 0, SOL2_SWITCH_INSTALADO != 0, SOL3_SWITCH_INSTALADO != 0};
 
 // Como o pino do relé deve ficar em cada situação. Opções: PINO_LOW, PINO_HIGH, PINO_SOLTO
 // Ajuste com o resultado do sketch esp32/teste_rele/teste_rele.ino:
@@ -166,7 +176,7 @@ const bool SOLENOIDE_MONTADA[NUM_SOLENOIDES] = {true, true, true};
 const int SWITCH_PRESSED_LEVEL = HIGH;
 
 // Versão deste código (aparece no Monitor Serial ao ligar e no comando i)
-#define VERSAO_FIRMWARE "26/11/2026 - NA, uma por vez, bloco AJUSTE AQUI (LED 1 e 3 corrigidos)"
+#define VERSAO_FIRMWARE "26/11/2026 - NA, uma por vez, AJUSTE AQUI, switch 2 desativado"
 
 // ─── LED RGB do estado da chave ─────────────────────────────────────────────
 // Switch PRESSIONADO (chave no lugar) = LED VERDE
@@ -239,6 +249,7 @@ const unsigned long DIG_INTERVALO_MS = 150;
 
 // ─── Micro switch ───────────────────────────────────────────────────────────
 bool readSwitchRaw(int i) {
+  if (!SWITCH_INSTALADO[i]) return false;            // sem switch: considera "sem chave"
   return (digitalRead(PINO_SWITCH[i]) == SWITCH_PRESSED_LEVEL) != SWITCH_INVERTIDO[i];
 }
 
@@ -254,7 +265,19 @@ void updateSwitch(int i) {
     Serial.print("[SWITCH ");
     Serial.print(i + 1);
     Serial.print("] ");
-    Serial.println(t.chaveNoLugar ? "PRESSIONADO (chave no lugar)" : "LIVRE (sem chave)");
+    Serial.print(t.chaveNoLugar ? "PRESSIONADO (chave no lugar)" : "LIVRE (sem chave)");
+    Serial.print(" | pino D");
+    Serial.print(PINO_SWITCH[i]);
+    Serial.print(digitalRead(PINO_SWITCH[i]) == HIGH ? " = HIGH" : " = LOW");
+#if USAR_LED_RGB
+    bool verde = LED_VERDE_COM_CHAVE ? t.chaveNoLugar : !t.chaveNoLugar;
+    Serial.print(" | LED ");
+    Serial.print(i + 1);
+    Serial.print(verde ? ": VERDE (pino D" : ": VERMELHO (pino D");
+    Serial.print(verde ? LED_PINO_VERDE[i] : LED_PINO_VERMELHO[i]);
+    Serial.print(")");
+#endif
+    Serial.println();
   }
 }
 
@@ -357,6 +380,14 @@ void atualizarTrava(int i) {
   Trava& t = travas[i];
   if (!t.ativa) return;
   unsigned long agora = millis();
+
+  // ── Sem switch (SWITCH_INSTALADO = 0): trava quando o prazo acabar ──
+  if (!SWITCH_INSTALADO[i]) {
+    if ((long)(agora - t.prazo) >= 0) {
+      lockSolenoid(i, t.devolucao ? "prazo da devolucao acabou (sem switch)" : "prazo acabou (sem switch)");
+    }
+    return;
+  }
 
   // ── Devolução da chave: trava quando a chave apertar o switch ──
   if (t.devolucao) {
@@ -822,7 +853,14 @@ void printStatus() {
     Serial.print("): ");
     Serial.print(t.ativa ? (t.devolucao ? "DESTRAVADA (devolucao da chave)" : "DESTRAVADA") : "TRAVADA");
     Serial.print(" | switch ");
-    Serial.println(t.chaveNoLugar ? "PRESSIONADO (chave no lugar)" : "LIVRE (sem chave)");
+    if (!SWITCH_INSTALADO[i]) {
+      Serial.println("DESATIVADO no codigo (SWITCH_INSTALADO = 0) - LED vermelho");
+    } else {
+      Serial.print(t.chaveNoLugar ? "PRESSIONADO (chave no lugar)" : "LIVRE (sem chave)");
+      Serial.print(" | pino D");
+      Serial.print(PINO_SWITCH[i]);
+      Serial.println(digitalRead(PINO_SWITCH[i]) == HIGH ? " = HIGH" : " = LOW");
+    }
   }
   Serial.print("Token: ");
   Serial.println(strlen(ESP32_TOKEN) ? "configurado" : "desativado");
@@ -948,7 +986,9 @@ void handleSerial() {
 void setup() {
   // PRIMEIRA coisa: todas as solenoides travadas ao ligar a placa
   for (int i = 0; i < NUM_SOLENOIDES; i++) writeRelay(i, false);
-  for (int i = 0; i < NUM_SOLENOIDES; i++) pinMode(PINO_SWITCH[i], INPUT_PULLUP);
+  for (int i = 0; i < NUM_SOLENOIDES; i++) {
+    if (SWITCH_INSTALADO[i]) pinMode(PINO_SWITCH[i], INPUT_PULLUP);
+  }
 
   Serial.begin(115200);
   delay(500);

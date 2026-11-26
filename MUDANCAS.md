@@ -561,3 +561,10 @@ Este arquivo explica tudo o que foi corrigido e reorganizado no projeto. **O vis
 
 - No começo do `solenoid_arduino.ino` há um bloco marcado com os pinos de cada solenoide: relé, switch, `SWITCH_INVERTIDO`, LED vermelho e LED verde.
 - Para corrigir cor de LED, ordem de LED/switch ou switch ao contrário, basta trocar os números ali e gravar de novo.
+
+## 28. Switch com defeito não deixa mais o LED verde fixo
+
+- Falha encontrada: um switch quebrado ou sem ligar deixa o pino em HIGH (pull-up), e o código lia isso como "chave no lugar" — o LED ficava verde fixo. Trocar as cores do LED não resolve isso.
+- Novo `SOLx_SWITCH_INSTALADO` no bloco AJUSTE AQUI. Com `0`: o LED fica vermelho e a solenoide trava pelo prazo (10 s para tirar, 20 s para devolver).
+- Switch 2 desativado (`SOL2_SWITCH_INSTALADO 0`), porque está com defeito.
+- O Monitor Serial agora mostra, a cada mudança de switch, o pino lido (HIGH/LOW) e qual pino de LED foi aceso.
