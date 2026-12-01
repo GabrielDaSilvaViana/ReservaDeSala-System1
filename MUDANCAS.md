@@ -579,3 +579,18 @@ Este arquivo explica tudo o que foi corrigido e reorganizado no projeto. **O vis
 - LED 3: vermelho **D14**, verde **D5** (linhas 134/135). O D4 e o D18 ficam livres.
 - Switches continuam no D32, D25 e D27. LEDs 1 (D22/D23) e 2 (D19/D21) sem mudança.
 - Switches 2 e 3 com a leitura invertida (`SOL2_SWITCH_INVERTIDO` e `SOL3_SWITCH_INVERTIDO` = 1), porque as cores dos LEDs 2 e 3 estavam ao contrário depois de religar esses switches. Isso inverte a cor do LED e também a lógica da trava, que precisa saber se a chave está mesmo no lugar.
+
+## 31. Versão final: switch 2 no D18 e leitura normal nos 3 switches
+
+- Switch 2 mudou do **D25** para o **D18** (linha 123). Com o switch ligado no D25, o pino ficava sempre em LOW, apertado ou solto; no D18 funcionou na primeira tentativa.
+- `SOL2_SWITCH_INVERTIDO` e `SOL3_SWITCH_INVERTIDO` voltaram para `0`: os 3 switches estão ligados no NC (COM no GND) e leem igual. Vermelho = sem chave, verde = chave no lugar.
+- Pinos finais:
+
+  | Solenoide | Relé (IN) | Switch (NC) | LED vermelho | LED verde |
+  |---|---|---|---|---|
+  | **1** | D33 | D32 | D22 | D23 |
+  | **2** | D26 | D18 | D19 | D21 |
+  | **3** | D13 | D27 | D14 | D5 |
+
+- `teste_pinos.ino` e `docs/HARDWARE.md` atualizados com esses pinos.
+- Pasta `docs/tcc/` com a documentação no modelo do SENAI (`.docx`) e a planilha de horas trabalhadas (`.xlsx`) atualizada.

@@ -11,7 +11,7 @@ O desenho completo da ligação está em **`docs/esquema-3-solenoides.png`**.
 | Solenoide | Relé (IN) | Micro switch | Salas (1º andar) |
 |---|---|---|---|
 | **1** (montada) | **D33** (GPIO 33) | **D32** (GPIO 32) | fileira de cima: 115 a 135 |
-| **2** | **D26** (GPIO 26) | **D25** (GPIO 25) | fileira do meio: 137 a 318 |
+| **2** | **D26** (GPIO 26) | **D18** (GPIO 18) | fileira do meio: 137 a 318 |
 | **3** | **D13** (GPIO 13) | **D27** (GPIO 27) | fileira de baixo: 323 a 333 |
 
 - **Relés:** VCC → 5V (VIN) · GND → GND · jumper JD-VCC↔VCC no lugar · COM (parafuso do meio) → +12V da fonte · NA → + da solenoide · NF → vazio.
@@ -19,7 +19,12 @@ O desenho completo da ligação está em **`docs/esquema-3-solenoides.png`**.
   - No firmware: `ESTADO_TRAVADO = PINO_SOLTO` e `ESTADO_DESTRAVADO = PINO_LOW`. Se um dia a solenoide for para o NF, inverta os dois.
   - Desenho da ligação: `docs/ligacao-modulo-rele.png`.
 - **Solenoide:** − → −12V da fonte. Coloque um diodo 1N4007 em paralelo, com a faixa no +.
-- **Micro switch:** contato NF → pino do ESP32 · COM → GND. O código usa o pull-up interno.
+- **Micro switch:** contato NF → pino do ESP32 · COM → GND · NA vazio. O código usa o pull-up interno.
+  - O switch 2 ficou no **D18** porque, no **D25**, o pino ficava sempre em LOW com o switch ligado. Não use o D25.
+- **LEDs RGB (cátodo comum):** perna comprida → GND · cada cor com resistor de 220 Ω.
+  - LED 1: vermelho **D22**, verde **D23** · LED 2: vermelho **D19**, verde **D21** · LED 3: vermelho **D14**, verde **D5**.
+  - Vermelho = sem chave · verde = chave no lugar.
+- **Leitor DY50:** V+ → 5V · GND → GND · TX → **D16** (RX2) · RX → **D17** (TX2).
 - **Não ligue nada no D12:** atrapalha o ESP32 na hora de ligar e de gravar.
 
 A solenoide deve ser alimentada pela fonte própria, pelo contato do relé. Nunca alimente a solenoide direto pelo ESP32.
@@ -207,7 +212,7 @@ Faça nesta ordem:
 3. **Sinais.** TX do DY50 no **GPIO 16 (RX2)** e RX do DY50 no **GPIO 17 (TX2)**. O firmware também testa invertido, então se só isso estiver errado ele encontra mesmo assim.
 4. **Encaixe.** O cabinho do DY50 é fino e solta fácil. Confira se cada fio está firme no jumper.
 5. **Teste isolado.** Grave o **`esp32/teste_dy50/teste_dy50.ino`**. Ele testa todas as combinações de pino e velocidade, mostra o resultado e lê o dedo. Depois grave de novo o `solenoid_arduino.ino`.
-6. **Placa ESP32-WROVER.** Nela os pinos 16 e 17 são usados pela memória interna (PSRAM) e não servem para o DY50. Use outros pinos, por exemplo 25 e 26, e troque `DY50_RX_PIN` e `DY50_TX_PIN` no começo do `.ino` (e `PINO_A`/`PINO_B` no teste).
+6. **Placa ESP32-WROVER.** Nela os pinos 16 e 17 são usados pela memória interna (PSRAM) e não servem para o DY50. Use outros pinos, por exemplo 4 e 15, e troque `DY50_RX_PIN` e `DY50_TX_PIN` no começo do `.ino` (e `PINO_A`/`PINO_B` no teste).
 
 Depois de cada ajuste, digite `r` no Monitor Serial para procurar o leitor de novo.
 

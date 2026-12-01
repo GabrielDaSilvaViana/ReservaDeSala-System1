@@ -5,7 +5,7 @@
  *
  *                   relé (IN)          micro switch
  *   Solenoide 1:   D33 (GPIO 33)      D32 (GPIO 32)    ← a que já está montada
- *   Solenoide 2:   D26 (GPIO 26)      D25 (GPIO 25)
+ *   Solenoide 2:   D26 (GPIO 26)      D18 (GPIO 18)    ← o D25 deu defeito
  *   Solenoide 3:   D13 (GPIO 13)      D27 (GPIO 27)
  *
  * As solenoides 2 e 3 já ficam prontas: funcionam assim que forem ligadas
@@ -107,8 +107,9 @@ bool dy50SerialAberta = false;
 //    fica verde fixo. Trocar as cores do LED NÃO resolve isso.
 //  • Para conferir: Monitor Serial, comando "i" (switches) e "c" (LEDs).
 //
-// Pinos livres que podem ser usados se algum der problema: 14, 2 (evite 34, 35, 36, 39
-// para switch — eles não têm pull-up interno — e não use 16/17, que são do DY50).
+// Pinos livres que podem ser usados se algum der problema: 4, 15, 2 (evite 34, 35, 36, 39
+// para switch — eles não têm pull-up interno —, não use 16/17, que são do DY50, nem o
+// D25, que ficou sempre em LOW com o switch 2 ligado nele).
 
 // ── Solenoide 1 ──
 #define SOL1_RELE              33   // fio do IN1 do módulo relé
@@ -120,8 +121,8 @@ bool dy50SerialAberta = false;
 
 // ── Solenoide 2 ──
 #define SOL2_RELE              26
-#define SOL2_SWITCH            25   // terminal NC do switch 2 (COM no GND)
-#define SOL2_SWITCH_INVERTIDO   1   // switch 2 ligado no NO: leitura invertida
+#define SOL2_SWITCH            18   // terminal NC do switch 2 (COM no GND). O D25 deu defeito.
+#define SOL2_SWITCH_INVERTIDO   0   // 0 = normal (switch 2 no NC) | 1 = ao contrário
 #define SOL2_SWITCH_INSTALADO   1
 #define SOL2_LED_VERMELHO      19
 #define SOL2_LED_VERDE         21
@@ -129,7 +130,7 @@ bool dy50SerialAberta = false;
 // ── Solenoide 3 ──
 #define SOL3_RELE              13
 #define SOL3_SWITCH            27   // terminal NC do switch 3 (COM no GND)
-#define SOL3_SWITCH_INVERTIDO   1   // switch 3 ligado no NO: leitura invertida
+#define SOL3_SWITCH_INVERTIDO   0   // 0 = normal (switch 3 no NC) | 1 = ao contrário
 #define SOL3_SWITCH_INSTALADO   1
 #define SOL3_LED_VERMELHO      14   // perna vermelha do LED 3 (com resistor)
 #define SOL3_LED_VERDE          5   // perna verde do LED 3 (com resistor)
@@ -176,7 +177,7 @@ const bool SOLENOIDE_MONTADA[NUM_SOLENOIDES] = {true, true, true};
 const int SWITCH_PRESSED_LEVEL = HIGH;
 
 // Versão deste código (aparece no Monitor Serial ao ligar e no comando i)
-#define VERSAO_FIRMWARE "26/11/2026 - switches D32/D25/D27 (2 e 3 invertidos), LED 3 em D14/D5"
+#define VERSAO_FIRMWARE "30/11/2026 - FINAL: switches D32/D18/D27 (NC), LEDs D22/D23 D19/D21 D14/D5"
 
 // ─── LED RGB do estado da chave ─────────────────────────────────────────────
 // Switch PRESSIONADO (chave no lugar) = LED VERDE

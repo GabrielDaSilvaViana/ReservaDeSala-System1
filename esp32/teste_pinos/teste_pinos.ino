@@ -14,7 +14,7 @@
  *   t33    = testar só um pino (ex.: t33 = D33 em HIGH e depois em LOW)
  *   ?      = mostrar os comandos de novo
  *
- * SEGURANÇA: o teste de saída NÃO liga os pinos dos micro switches (32, 25, 27),
+ * SEGURANÇA: o teste de saída NÃO liga os pinos dos micro switches (32, 18, 27),
  * nem pinos que estejam ligados no GND, nem os do DY50 (16 e 17), nem os de
  * "só entrada".
  * Ligar o relé destrava a solenoide por 1,5 s — é normal.
@@ -34,18 +34,18 @@ const Pino PINOS[] = {
   {26, "D26", "rele da solenoide 2",        false},
   {13, "D13", "rele da solenoide 3",        false},
   {32, "D32", "micro switch da solenoide 1", false},
-  {25, "D25", "micro switch da solenoide 2", false},
+  {18, "D18", "micro switch da solenoide 2", false},
   {27, "D27", "micro switch da solenoide 3", false},
-  {23, "D23", "LED 1 vermelho",             false},
-  {22, "D22", "LED 1 verde",                false},
-  {21, "D21", "LED 2 vermelho",             false},
-  {19, "D19", "LED 2 verde",                false},
-  {18, "D18", "LED 3 vermelho",             false},
-  {4,  "D4",  "LED 3 verde",                false},
+  {22, "D22", "LED 1 vermelho",             false},
+  {23, "D23", "LED 1 verde",                false},
+  {19, "D19", "LED 2 vermelho",             false},
+  {21, "D21", "LED 2 verde",                false},
+  {14, "D14", "LED 3 vermelho",             false},
+  {5,  "D5",  "LED 3 verde",                false},
   {16, "RX2", "DY50 (TX do leitor)",        false},
   {17, "TX2", "DY50 (RX do leitor)",        false},
-  {14, "D14", "livre",                      false},
-  {5,  "D5",  "livre",                      false},
+  {25, "D25", "livre (deu defeito no switch 2)", false},
+  {4,  "D4",  "livre",                      false},
   {15, "D15", "livre",                      false},
   {2,  "D2",  "livre (LED azul da placa)",  false},
   {12, "D12", "nao usar (atrapalha ligar)", false},
@@ -59,7 +59,7 @@ const unsigned long TEMPO_SAIDA_MS = 1500;
 
 bool ehDY50(int gpio) { return gpio == 16 || gpio == 17; }
 // Pinos dos micro switches no InnovaRoom: nunca viram saída (o switch liga o pino no GND).
-bool ehSwitch(int gpio) { return gpio == 32 || gpio == 25 || gpio == 27; }
+bool ehSwitch(int gpio) { return gpio == 32 || gpio == 18 || gpio == 27; }
 // Pinos dos LEDs: um LED com resistor até o GND "parece" GND na leitura, mas é seguro ligar.
 bool ehLed(int gpio) { return gpio == 23 || gpio == 22 || gpio == 21 || gpio == 19 || gpio == 18 || gpio == 4; }
 
