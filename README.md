@@ -4,6 +4,8 @@ Projeto de TCC (SENAI). Sistema web para reservar salas, validar a identidade do
 
 **Site do projeto:** https://gabrieldasilvaviana.github.io/ReservaDeSala-System1/
 
+> **Primeira vez rodando o projeto?** Siga o **[tutorial passo a passo](docs/TUTORIAL.md)**. Ele vai do zero até o armário abrindo pelo site: VS Code, banco de dados, gravar o ESP32, Monitor Serial e Wi-Fi.
+
 ## Requisitos
 
 - **Node.js 18.17 ou superior.** Para rodar os testes (`npm test`), Node 22 ou superior.
